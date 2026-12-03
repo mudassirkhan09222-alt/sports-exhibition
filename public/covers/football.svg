@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A1930" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)" />
+  <circle cx="620" cy="225" r="110" stroke="#93C5FD" stroke-opacity="0.26" stroke-width="3" />
+  <circle cx="620" cy="225" r="12" fill="#93C5FD" fill-opacity="0.34" />
+  <line x1="620" y1="40" x2="620" y2="410" stroke="#93C5FD" stroke-opacity="0.18" stroke-width="2" />
+  <g transform="translate(80, 90)">
+    <rect width="120" height="32" rx="16" fill="#EFF6FF" fill-opacity="0.18"/>
+    <text x="60" y="21" text-anchor="middle" fill="#EFF6FF" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" letter-spacing="1.2">FOOTBALL</text>
+  </g>
+  <text x="80" y="210" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="700">Football &amp; Kit Fair</text>
+  <text x="80" y="248" fill="#BFDBFE" font-family="system-ui, -apple-system, sans-serif" font-size="18">Manufacturers, Clubs &amp; Turf Innovation</text>
+</svg>

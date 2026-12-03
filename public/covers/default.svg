@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1E3D" />
+      <stop offset="100%" stop-color="#1E40AF" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)" />
+  <circle cx="660" cy="120" r="150" fill="#3B82F6" fill-opacity="0.18" />
+  <circle cx="140" cy="380" r="170" fill="#60A5FA" fill-opacity="0.12" />
+  <g transform="translate(80, 90)">
+    <rect width="144" height="32" rx="16" fill="#EFF6FF" fill-opacity="0.16"/>
+    <text x="72" y="21" text-anchor="middle" fill="#EFF6FF" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" letter-spacing="1.2">SPORTS EXPO</text>
+  </g>
+  <text x="80" y="210" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="700">Sports Exhibition Event</text>
+  <text x="80" y="248" fill="#DBEAFE" font-family="system-ui, -apple-system, sans-serif" font-size="18">Live Showcase, Exhibitor Stalls &amp; Community</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <linearGradient id="arena" x1="0" y1="0" x2="1200" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071329" />
+      <stop offset="55%" stop-color="#0B1E3D" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <radialGradient id="goldGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(880 180) rotate(90) scale(280 380)">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#arena)" />
+  <rect width="1200" height="720" fill="url(#goldGlow)" />
+  <ellipse cx="600" cy="600" rx="520" ry="200" stroke="#93C5FD" stroke-opacity="0.2" stroke-width="2" />
+  <ellipse cx="600" cy="600" rx="400" ry="150" stroke="#FDE68A" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="10 8" />
+</svg>

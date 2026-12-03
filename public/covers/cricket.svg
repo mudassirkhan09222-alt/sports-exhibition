@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E40AF" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)" />
+  <circle cx="650" cy="340" r="170" fill="#3B82F6" fill-opacity="0.18" />
+  <circle cx="635" cy="145" r="56" stroke="#93C5FD" stroke-opacity="0.45" stroke-width="4" />
+  <path d="M600 110 C625 135 645 160 670 180" stroke="#93C5FD" stroke-opacity="0.45" stroke-width="3" stroke-dasharray="6 6"/>
+  <g transform="translate(80, 90)">
+    <rect width="108" height="32" rx="16" fill="#DBEAFE" fill-opacity="0.18"/>
+    <text x="54" y="21" text-anchor="middle" fill="#EFF6FF" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" letter-spacing="1.2">CRICKET</text>
+  </g>
+  <text x="80" y="210" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="700">Cricket &amp; Turf Expo</text>
+  <text x="80" y="248" fill="#BFDBFE" font-family="system-ui, -apple-system, sans-serif" font-size="18">Equipment Pavilions, Demos &amp; Exhibition Cup</text>
+</svg>

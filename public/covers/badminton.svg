@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)" />
+  <rect x="490" y="70" width="240" height="310" rx="20" stroke="#A5B4FC" stroke-opacity="0.24" stroke-width="3" />
+  <line x1="610" y1="70" x2="610" y2="380" stroke="#A5B4FC" stroke-opacity="0.2" stroke-width="2" />
+  <line x1="490" y1="225" x2="730" y2="225" stroke="#A5B4FC" stroke-opacity="0.28" stroke-width="3" />
+  <g transform="translate(80, 90)">
+    <rect width="128" height="32" rx="16" fill="#E0E7FF" fill-opacity="0.18"/>
+    <text x="64" y="21" text-anchor="middle" fill="#EEF2FF" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" letter-spacing="1.2">BADMINTON</text>
+  </g>
+  <text x="80" y="210" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="700">Racket Sports Open</text>
+  <text x="80" y="248" fill="#C7D2FE" font-family="system-ui, -apple-system, sans-serif" font-size="18">Indoor Arena Showcase &amp; Coaching Clinics</text>
+</svg>
