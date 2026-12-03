@@ -57,6 +57,7 @@ async function AdminContent() {
         awaitingPayment={data.awaitingPayment}
         managedEvents={data.managedEvents}
         users={data.users}
+        bookings={data.bookings}
       />
     </div>
   );

@@ -3,7 +3,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { EventRecord, EventStatus, ListingFeeStatus } from "@/lib/types";
+import type { BookingRecord, EventRecord, EventStatus, ListingFeeStatus } from "@/lib/types";
 import type { AdminUserRow } from "@/lib/events";
 import { SPORT_CATEGORIES } from "@/lib/constants";
 import {
@@ -18,6 +18,7 @@ interface AdminDashboardClientProps {
   awaitingPayment: EventRecord[];
   managedEvents: EventRecord[];
   users: AdminUserRow[];
+  bookings: BookingRecord[];
 }
 
 export default function AdminDashboardClient({
@@ -25,9 +26,11 @@ export default function AdminDashboardClient({
   awaitingPayment,
   managedEvents,
   users,
+  bookings,
 }: AdminDashboardClientProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"pending" | "events" | "users">("pending");
+  const [activeTab, setActiveTab] = useState<"pending" | "events" | "bookings" | "users">("pending");
+  const [bookingFilter, setBookingFilter] = useState<"all" | "ticket" | "stall">("all");
   const [managedFilter, setManagedFilter] = useState<"all" | "approved" | "completed" | "rejected">("all");
   const [inspectEvent, setInspectEvent] = useState<EventRecord | null>(null);
   const [editingEvent, setEditingEvent] = useState<EventRecord | null>(null);
@@ -246,6 +249,17 @@ export default function AdminDashboardClient({
           }`}
         >
           Manage Events ({managedEvents.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("bookings")}
+          className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+            activeTab === "bookings"
+              ? "bg-slate-900 text-white"
+              : "bg-white text-slate-700 hover:bg-slate-100"
+          }`}
+        >
+          Bookings ({bookings.length})
         </button>
         <button
           type="button"
@@ -500,7 +514,158 @@ export default function AdminDashboardClient({
         </div>
       )}
 
-      {/* TAB 3: REGISTERED USERS */}
+      {/* TAB 3: TICKET & STALL BOOKINGS */}
+      {activeTab === "bookings" && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {(["all", "ticket", "stall"] as const).map((typeOpt) => (
+              <button
+                key={typeOpt}
+                type="button"
+                onClick={() => setBookingFilter(typeOpt)}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize ${
+                  bookingFilter === typeOpt
+                    ? "border-blue-600 bg-blue-50 text-blue-900"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                {typeOpt === "all"
+                  ? `All (${bookings.length})`
+                  : typeOpt === "ticket"
+                  ? `Tickets (${bookings.filter((b) => b.booking_type === "ticket").length})`
+                  : `Stalls (${bookings.filter((b) => b.booking_type === "stall").length})`}
+              </button>
+            ))}
+          </div>
+
+          {bookings.filter((b) =>
+            bookingFilter === "all" ? true : b.booking_type === bookingFilter
+          ).length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
+              No bookings found in this category.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {bookings
+                .filter((b) =>
+                  bookingFilter === "all" ? true : b.booking_type === bookingFilter
+                )
+                .map((b) => (
+                  <div
+                    key={b.id}
+                    className="flex flex-col justify-between gap-4 rounded-2xl border border-blue-100 bg-white p-5 sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-[#0B1E3D] px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
+                          {b.booking_reference}
+                        </span>
+                        <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-blue-900">
+                          {b.booking_type}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            b.payment_status === "paid"
+                              ? "bg-blue-100 text-blue-900"
+                              : b.payment_status === "cancelled"
+                              ? "bg-rose-100 text-rose-800"
+                              : "bg-amber-100 text-amber-900"
+                          }`}
+                        >
+                          {b.payment_status}
+                        </span>
+                      </div>
+                      <h3 className="mt-1.5 font-semibold text-[#0B1E3D]">
+                        {b.event_title}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        {b.booking_type === "ticket"
+                          ? `Admission Ticket (${formatCurrency(b.unit_price)})`
+                          : b.stall_name || "Stall"}{" "}
+                        · Qty: {b.quantity} · Total:{" "}
+                        <strong className="text-blue-800">
+                          {formatCurrency(b.total_amount)}
+                        </strong>
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Attendee: {b.attendee_name} ({b.attendee_phone}) · Organizer:{" "}
+                        {b.organizer_name}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      {b.payment_status === "whatsapp_pending" && (
+                        <button
+                          type="button"
+                          disabled={busyId === b.id}
+                          onClick={async () => {
+                            setBusyId(b.id);
+                            setFeedback("");
+                            try {
+                              const res = await fetch(`/api/admin/bookings/${b.id}`, {
+                                method: "PATCH",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  action: "confirm",
+                                  assigned_stall_code: b.assigned_stall_code,
+                                  assigned_location: b.assigned_location,
+                                  organizer_notes: b.organizer_notes,
+                                }),
+                              });
+                              const d = await res.json();
+                              if (!res.ok) {
+                                setFeedback(d.error || "Could not confirm booking.");
+                                return;
+                              }
+                              setFeedback(`Confirmed booking ${b.booking_reference}.`);
+                              router.refresh();
+                            } finally {
+                              setBusyId(null);
+                            }
+                          }}
+                          className="rounded-lg bg-gradient-to-r from-[#0B1E3D] to-[#1D4ED8] px-3.5 py-2 text-xs font-semibold text-white hover:from-[#0F274F] hover:to-[#2563EB] disabled:opacity-50"
+                        >
+                          Mark Paid / Confirmed
+                        </button>
+                      )}
+                      {b.payment_status !== "cancelled" && (
+                        <button
+                          type="button"
+                          disabled={busyId === b.id}
+                          onClick={async () => {
+                            if (!window.confirm(`Cancel booking ${b.booking_reference}?`)) {
+                              return;
+                            }
+                            setBusyId(b.id);
+                            setFeedback("");
+                            try {
+                              const res = await fetch(`/api/admin/bookings/${b.id}`, {
+                                method: "PATCH",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ action: "cancel" }),
+                              });
+                              if (res.ok) {
+                                setFeedback(`Cancelled booking ${b.booking_reference}.`);
+                                router.refresh();
+                              }
+                            } finally {
+                              setBusyId(null);
+                            }
+                          }}
+                          className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 4: REGISTERED USERS */}
       {activeTab === "users" && (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <div className="overflow-x-auto">

@@ -66,6 +66,17 @@ export async function POST(request: Request) {
     const entryType = body.entry_type === "paid" ? "paid" : "free";
     const ticketPrice =
       entryType === "paid" ? Math.max(0, Number(body.ticket_price ?? 0)) : 0;
+    const rawCapacity =
+      entryType === "paid" &&
+      body.ticket_capacity !== undefined &&
+      body.ticket_capacity !== null &&
+      String(body.ticket_capacity).trim() !== ""
+        ? Math.floor(Number(body.ticket_capacity))
+        : null;
+    const ticketCapacity =
+      rawCapacity !== null && Number.isFinite(rawCapacity) && rawCapacity > 0
+        ? rawCapacity
+        : null;
     const hasStalls = Boolean(body.has_stalls);
 
     if (!title || title.length < 3 || title.length > 200) {
@@ -151,8 +162,9 @@ export async function POST(request: Request) {
         `INSERT INTO events (
           organizer_id, title, sport_category, start_datetime, end_datetime,
           city, venue, map_link, description, cover_image, entry_type,
-          ticket_price, has_stalls, listing_fee_amount, listing_fee_status, status
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+          ticket_price, ticket_capacity, tickets_available,
+          has_stalls, listing_fee_amount, listing_fee_status, status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
         [
           user.id,
           title,
@@ -166,6 +178,8 @@ export async function POST(request: Request) {
           coverImage,
           entryType,
           ticketPrice,
+          ticketCapacity,
+          ticketCapacity,
           hasStalls ? 1 : 0,
           listingFeeAmount,
           listingFeeStatus,

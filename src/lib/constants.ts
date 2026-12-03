@@ -88,3 +88,75 @@ export function buildOrganizerStallWhatsAppUrl(params: {
   const message = `Hello! I am inquiring about "${params.eventTitle}" (${params.city}) listed on SportsExpo,${stallClause}. Could you please share availability and next steps?`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
+
+/**
+ * Builds a pre-filled WhatsApp booking message directed to the event organizer's phone.
+ * Returns null if the organizer has not provided a valid phone number.
+ */
+export function buildOrganizerBookingWhatsAppUrl(params: {
+  organizerPhone: string | null | undefined;
+  bookingReference: string;
+  eventTitle: string;
+  stallName: string;
+  quantity: number;
+  totalAmount: number;
+  attendeeName: string;
+  attendeePhone: string;
+  attendeeEmail?: string | null;
+}): string | null {
+  const digits = formatWhatsAppDigits(params.organizerPhone);
+  if (!digits) return null;
+
+  const lines = [
+    `Hello! I would like to complete my stall booking on SportsExpo.`,
+    `Booking Ref: ${params.bookingReference}`,
+    `Event: ${params.eventTitle}`,
+    `Stall Tier: ${params.stallName}`,
+    `Quantity: ${params.quantity}`,
+    `Total Amount: $${Number(params.totalAmount).toFixed(2)}`,
+    `Exhibitor Name: ${params.attendeeName}`,
+    `Phone: ${params.attendeePhone}`,
+  ];
+  if (params.attendeeEmail) {
+    lines.push(`Email: ${params.attendeeEmail}`);
+  }
+  lines.push(`Please share payment confirmation details and stall assignment.`);
+
+  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+/**
+ * Builds a pre-filled WhatsApp ticket booking message directed to the event organizer's phone.
+ * Returns null if the organizer has not provided a valid phone number.
+ */
+export function buildOrganizerTicketWhatsAppUrl(params: {
+  organizerPhone: string | null | undefined;
+  bookingReference: string;
+  eventTitle: string;
+  unitPrice: number;
+  quantity: number;
+  totalAmount: number;
+  attendeeName: string;
+  attendeePhone: string;
+  attendeeEmail?: string | null;
+}): string | null {
+  const digits = formatWhatsAppDigits(params.organizerPhone);
+  if (!digits) return null;
+
+  const lines = [
+    `Hello! I would like to complete my event ticket booking on SportsExpo.`,
+    `Booking Ref: ${params.bookingReference}`,
+    `Event: ${params.eventTitle}`,
+    `Ticket Type: Event Admission Ticket ($${Number(params.unitPrice).toFixed(2)} each)`,
+    `Quantity: ${params.quantity}`,
+    `Total Amount: $${Number(params.totalAmount).toFixed(2)}`,
+    `Attendee Name: ${params.attendeeName}`,
+    `Phone: ${params.attendeePhone}`,
+  ];
+  if (params.attendeeEmail) {
+    lines.push(`Email: ${params.attendeeEmail}`);
+  }
+  lines.push(`Please share payment details to confirm my tickets.`);
+
+  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join("\n"))}`;
+}

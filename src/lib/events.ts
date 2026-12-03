@@ -1,6 +1,8 @@
 import type { RowDataPacket } from "mysql2/promise";
 import { getDb } from "./db";
+import { listAllAdminBookings } from "./bookings";
 import type {
+  BookingRecord,
   EventImageRecord,
   EventRecord,
   EventStatus,
@@ -36,6 +38,14 @@ function mapEventRow(
     images,
     entry_type: row.entry_type === "paid" ? "paid" : "free",
     ticket_price: Number(row.ticket_price ?? 0),
+    ticket_capacity:
+      row.ticket_capacity !== null && row.ticket_capacity !== undefined
+        ? Number(row.ticket_capacity)
+        : null,
+    tickets_available:
+      row.tickets_available !== null && row.tickets_available !== undefined
+        ? Number(row.tickets_available)
+        : null,
     has_stalls: Boolean(row.has_stalls),
     listing_fee_amount: Number(row.listing_fee_amount ?? 0),
     listing_fee_status: row.listing_fee_status as ListingFeeStatus,
@@ -192,6 +202,7 @@ export async function listAdminDashboardData(): Promise<{
   awaitingPayment: EventRecord[];
   managedEvents: EventRecord[];
   users: AdminUserRow[];
+  bookings: BookingRecord[];
 }> {
   const db = await getDb();
   const [eventRows] = await db.query<RowDataPacket[]>(
@@ -202,9 +213,10 @@ export async function listAdminDashboardData(): Promise<{
   );
 
   const eventIds = eventRows.map((r) => Number(r.id));
-  const [stallsMap, imagesMap] = await Promise.all([
+  const [stallsMap, imagesMap, bookings] = await Promise.all([
     fetchStallsForEventIds(eventIds),
     fetchImagesForEventIds(eventIds),
+    listAllAdminBookings(),
   ]);
   const allEvents = eventRows.map((r) => mapEventRow(r, stallsMap, imagesMap));
 
@@ -243,5 +255,6 @@ export async function listAdminDashboardData(): Promise<{
     awaitingPayment,
     managedEvents,
     users,
+    bookings,
   };
 }

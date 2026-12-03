@@ -5,8 +5,9 @@ import { connection } from "next/server";
 import { getEventById } from "@/lib/events";
 import { getCurrentUser } from "@/lib/auth";
 import { formatCurrency, formatEventDateRange } from "@/lib/format";
-import { buildOrganizerStallWhatsAppUrl } from "@/lib/constants";
 import EventGallery from "@/components/EventGallery";
+import StallBookingPanel from "@/components/StallBookingPanel";
+import TicketBookingPanel from "@/components/TicketBookingPanel";
 
 async function EventDetailContent({
   params,
@@ -20,15 +21,21 @@ async function EventDetailContent({
     notFound();
   }
 
-  const event = await getEventById(eventId);
+  const [event, currentUser] = await Promise.all([
+    getEventById(eventId),
+    getCurrentUser(),
+  ]);
+
   if (!event) {
     notFound();
   }
 
   const isPublic = event.status === "approved" || event.status === "completed";
   if (!isPublic) {
-    const user = await getCurrentUser();
-    if (!user || (user.role !== "admin" && user.id !== event.organizer_id)) {
+    if (
+      !currentUser ||
+      (currentUser.role !== "admin" && currentUser.id !== event.organizer_id)
+    ) {
       notFound();
     }
   }
@@ -39,12 +46,6 @@ async function EventDetailContent({
       : event.cover_image
       ? [event.cover_image]
       : [];
-
-  const organizerGeneralStallUrl = buildOrganizerStallWhatsAppUrl({
-    organizerPhone: event.organizer_phone,
-    eventTitle: event.title,
-    city: event.city,
-  });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -154,93 +155,33 @@ async function EventDetailContent({
             </p>
           </div>
 
-          {/* Stall Options & Organizer WhatsApp Inquiry */}
+          {/* Paid Event Ticket Booking */}
+          {event.entry_type === "paid" && (
+            <TicketBookingPanel
+              eventId={event.id}
+              eventTitle={event.title}
+              eventStatus={event.status}
+              ticketPrice={event.ticket_price}
+              ticketCapacity={event.ticket_capacity}
+              ticketsAvailable={event.tickets_available}
+              organizerName={event.organizer_name}
+              currentUser={currentUser}
+            />
+          )}
+
+          {/* Stall Options & WhatsApp Stall Booking */}
           {event.has_stalls && (
-            <div className="mt-10 border-t border-blue-100 pt-8">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
-                  <h2 className="text-lg font-semibold text-[#0B1E3D]">
-                    Exhibitor Stall Options
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Booth configurations and pricing offered directly by{" "}
-                    {event.organizer_name || "the organizer"}.
-                  </p>
-                </div>
-
-                {event.status === "approved" && organizerGeneralStallUrl && (
-                  <a
-                    href={organizerGeneralStallUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0B1E3D] to-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-all hover:from-[#0F274F] hover:to-[#2563EB]"
-                  >
-                    <span>Inquire About Stalls</span>
-                    <span aria-hidden="true">-&gt;</span>
-                  </a>
-                )}
-              </div>
-
-              {event.status === "approved" && !organizerGeneralStallUrl && (
-                <div className="mt-4 rounded-xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-xs font-medium text-amber-950">
-                  Organizer&apos;s WhatsApp number is not listed yet.
-                  {event.organizer_email ? ` You can reach out via ${event.organizer_email}.` : ""}
-                </div>
-              )}
-
-              {event.stalls && event.stalls.length > 0 ? (
-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                  {event.stalls.map((stall) => {
-                    const stallWaUrl = buildOrganizerStallWhatsAppUrl({
-                      organizerPhone: event.organizer_phone,
-                      eventTitle: event.title,
-                      city: event.city,
-                      stallName: stall.name_or_size,
-                      stallPrice: stall.price,
-                    });
-
-                    return (
-                      <div
-                        key={stall.id}
-                        className="flex flex-col justify-between gap-3 rounded-2xl border border-blue-100 bg-[#F8FAFF] p-4"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="font-semibold text-[#0B1E3D]">
-                              {stall.name_or_size}
-                            </p>
-                            <p className="mt-0.5 text-xs text-slate-500">
-                              {stall.available_qty} of {stall.total_qty} available
-                            </p>
-                          </div>
-                          <p className="text-base font-bold text-blue-800">
-                            {formatCurrency(stall.price)}
-                          </p>
-                        </div>
-
-                        {event.status === "approved" && stallWaUrl && (
-                          <div className="border-t border-blue-100/80 pt-2.5">
-                            <a
-                              href={stallWaUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900"
-                            >
-                              <span>WhatsApp Organizer about this stall</span>
-                              <span aria-hidden="true">-&gt;</span>
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="mt-4 text-sm text-slate-500">
-                  Stall configurations will be shared by the organizer upon inquiry.
-                </p>
-              )}
-            </div>
+            <StallBookingPanel
+              eventId={event.id}
+              eventTitle={event.title}
+              eventCity={event.city}
+              eventStatus={event.status}
+              organizerName={event.organizer_name}
+              organizerEmail={event.organizer_email}
+              organizerPhone={event.organizer_phone}
+              stalls={event.stalls ?? []}
+              currentUser={currentUser}
+            />
           )}
         </div>
       </div>

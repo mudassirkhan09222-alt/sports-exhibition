@@ -111,6 +111,11 @@ export default async function Footer() {
                   My Event Dashboard
                 </Link>
               </li>
+              <li>
+                <Link href="/my-bookings" className="transition-colors hover:text-blue-700">
+                  Track Stall Booking
+                </Link>
+              </li>
               <li className="pt-1 text-xs leading-relaxed text-slate-500">
                 Stall inquiries connect directly with each exhibition&apos;s
                 verified organizer.

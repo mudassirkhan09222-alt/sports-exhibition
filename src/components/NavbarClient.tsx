@@ -82,6 +82,16 @@ export default function NavbarClient({ user }: NavbarClientProps) {
               >
                 My Events
               </Link>
+              <Link
+                href="/my-bookings"
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  pathname === "/my-bookings"
+                    ? "bg-blue-50 text-blue-900"
+                    : "text-slate-600 hover:bg-blue-50/70 hover:text-[#0B1E3D]"
+                }`}
+              >
+                My Bookings
+              </Link>
               {user.role === "admin" && (
                 <Link
                   href="/admin"
@@ -180,6 +190,13 @@ export default function NavbarClient({ user }: NavbarClientProps) {
                   className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/60"
                 >
                   My Events
+                </Link>
+                <Link
+                  href="/my-bookings"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/60"
+                >
+                  My Bookings
                 </Link>
                 {user.role === "admin" && (
                   <Link

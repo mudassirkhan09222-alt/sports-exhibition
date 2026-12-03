@@ -104,6 +104,38 @@ export async function PATCH(
           )
         : 0;
 
+    let ticketCapacity: number | null =
+      current.ticket_capacity !== null && current.ticket_capacity !== undefined
+        ? Number(current.ticket_capacity)
+        : null;
+    let ticketsAvailable: number | null =
+      current.tickets_available !== null && current.tickets_available !== undefined
+        ? Number(current.tickets_available)
+        : null;
+
+    if (entryType === "free") {
+      ticketCapacity = null;
+      ticketsAvailable = null;
+    } else {
+      if (body.ticket_capacity !== undefined) {
+        const capStr = String(body.ticket_capacity ?? "").trim();
+        ticketCapacity =
+          capStr === "" ? null : Math.max(1, Math.floor(Number(capStr)));
+      }
+      if (body.tickets_available !== undefined) {
+        const availStr = String(body.tickets_available ?? "").trim();
+        ticketsAvailable =
+          availStr === ""
+            ? ticketCapacity
+            : Math.max(0, Math.floor(Number(availStr)));
+      } else if (body.ticket_capacity !== undefined && ticketsAvailable === null) {
+        ticketsAvailable = ticketCapacity;
+      }
+      if (ticketCapacity !== null && ticketsAvailable !== null) {
+        ticketsAvailable = Math.min(ticketCapacity, ticketsAvailable);
+      }
+    }
+
     const startSql =
       body.start_datetime !== undefined
         ? toSqlDateTime(String(body.start_datetime))
@@ -173,7 +205,8 @@ export async function PATCH(
         `UPDATE events
          SET title = ?, sport_category = ?, start_datetime = ?, end_datetime = ?,
              city = ?, venue = ?, map_link = ?, description = ?, cover_image = ?,
-             entry_type = ?, ticket_price = ?, has_stalls = ?, status = ?, listing_fee_status = ?
+             entry_type = ?, ticket_price = ?, ticket_capacity = ?, tickets_available = ?,
+             has_stalls = ?, status = ?, listing_fee_status = ?
          WHERE id = ?`,
         [
           title,
@@ -187,6 +220,8 @@ export async function PATCH(
           coverImage,
           entryType,
           ticketPrice,
+          ticketCapacity,
+          ticketsAvailable,
           hasStallsFlag ? 1 : 0,
           status,
           listingFeeStatus,

@@ -45,6 +45,7 @@ export default function CreateEventForm() {
 
   const [entryType, setEntryType] = useState<"free" | "paid">("free");
   const [ticketPrice, setTicketPrice] = useState("15");
+  const [ticketCapacity, setTicketCapacity] = useState("");
 
   const [hasStalls, setHasStalls] = useState(false);
   const [stalls, setStalls] = useState<StallDraft[]>([
@@ -169,6 +170,10 @@ export default function CreateEventForm() {
           images: finalImages,
           entry_type: entryType,
           ticket_price: entryType === "paid" ? Number(ticketPrice) : 0,
+          ticket_capacity:
+            entryType === "paid" && ticketCapacity.trim() !== ""
+              ? Number(ticketCapacity)
+              : null,
           has_stalls: hasStalls,
           stalls: hasStalls
             ? stalls.map((s) => ({
@@ -538,20 +543,39 @@ export default function CreateEventForm() {
           </div>
 
           {entryType === "paid" && (
-            <div>
-              <label htmlFor="ev-ticket-price" className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Ticket Price (USD)
-              </label>
-              <input
-                id="ev-ticket-price"
-                type="number"
-                min="1"
-                step="0.01"
-                required
-                value={ticketPrice}
-                onChange={(e) => setTicketPrice(e.target.value)}
-                className={inputClass}
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="ev-ticket-price" className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  Ticket Price (USD)
+                </label>
+                <input
+                  id="ev-ticket-price"
+                  type="number"
+                  min="1"
+                  step="0.01"
+                  required
+                  value={ticketPrice}
+                  onChange={(e) => setTicketPrice(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label htmlFor="ev-ticket-capacity" className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  Ticket Capacity{" "}
+                  <span className="font-normal normal-case text-slate-400">
+                    (optional)
+                  </span>
+                </label>
+                <input
+                  id="ev-ticket-capacity"
+                  type="number"
+                  min="1"
+                  value={ticketCapacity}
+                  onChange={(e) => setTicketCapacity(e.target.value)}
+                  placeholder="Unlimited if blank"
+                  className={inputClass}
+                />
+              </div>
             </div>
           )}
         </div>
