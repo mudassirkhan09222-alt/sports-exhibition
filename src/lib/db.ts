@@ -1,4 +1,5 @@
 import mysql, { type Pool } from "mysql2/promise";
+import { hashPassword } from "./password";
 
 const DB_HOST = process.env.DB_HOST || "127.0.0.1";
 const DB_PORT = Number(process.env.DB_PORT || "3306");
@@ -201,6 +202,28 @@ export async function ensureDbInitialized(): Promise<void> {
         await bootstrapConn.query(
           "ALTER TABLE bookings ADD COLUMN booking_type ENUM('stall', 'ticket') NOT NULL DEFAULT 'stall' AFTER booking_reference"
         );
+      }
+
+      // Ensure configured env admin exists if ADMIN_EMAIL & ADMIN_PASSWORD are set
+      const envAdminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+      const envAdminPassword = process.env.ADMIN_PASSWORD || "";
+      const envAdminName = (process.env.ADMIN_NAME || "Sports Expo Admin").trim();
+      if (envAdminEmail && envAdminEmail.includes("@") && envAdminPassword.length >= 8) {
+        const [adminRows] = await bootstrapConn.query<mysql.RowDataPacket[]>(
+          "SELECT id, role FROM users WHERE email = ? LIMIT 1",
+          [envAdminEmail]
+        );
+        if (adminRows.length === 0) {
+          await bootstrapConn.query(
+            "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')",
+            [envAdminName, envAdminEmail, hashPassword(envAdminPassword)]
+          );
+        } else if (adminRows[0].role !== "admin") {
+          await bootstrapConn.query(
+            "UPDATE users SET role = 'admin' WHERE id = ?",
+            [adminRows[0].id]
+          );
+        }
       }
     } finally {
       await bootstrapConn.end();
